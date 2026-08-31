@@ -2335,13 +2335,16 @@ AARP endorses the AARP Dental Insurance Plan, administered by Delta Dental Insur
   Values come from the org, not from guesswork:
     ORG_ID  15-char, UserInfo.getOrganizationId()
     ESD     the deployment API name passed to the Connect API at creation
-    SITE    the <site> field of EmbeddedServiceConfig Flossie_Web. NOTE this is
-            ESW_Flossie_Web_17881643490431, with a trailing 1 - NOT the Network
-            of the same stem (ESW_Flossie_Web_1788164349043). Two sites are
-            created and only the one named in the deployment works.
-    SCRT2   constructed from the My Domain host per the documented format.
-            If the widget loads but never connects, verify this against
+    SITE    DO NOT construct this from metadata. The <site> field of
+            EmbeddedServiceConfig reads ESW_Flossie_Web_17881643490431, and the
+            Network reads ESW_Flossie_Web_1788164349043, but the URL path is
+            neither: it is ESWFlossieWeb1788164349043 - underscores stripped,
+            and the Network's timestamp rather than the site record's. Building
+            the URL from the metadata name yields a 401 on bootstrap.min.js,
+            which presents as a widget that never appears. Take this value from
             Setup > Embedded Service Deployments > Flossie Web > Get Code.
+    SCRT2   from the same Get Code snippet; matches the documented
+            <my-domain>.my.salesforce-scrt.com format.
 -->
 <script type="text/javascript">
   function initEmbeddedMessaging() {
@@ -2350,7 +2353,7 @@ AARP endorses the AARP Dental Insurance Plan, administered by Delta Dental Insur
       embeddedservice_bootstrap.init(
         "00DgK000000ityg",
         "Flossie_Web",
-        "https://santoshkumbar-agentforce-dev-ed.develop.my.site.com/ESW_Flossie_Web_17881643490431",
+        "https://santoshkumbar-agentforce-dev-ed.develop.my.site.com/ESWFlossieWeb1788164349043",
         { scrt2URL: "https://santoshkumbar-agentforce-dev-ed.develop.my.salesforce-scrt.com" }
       );
     } catch (err) {
@@ -2360,6 +2363,6 @@ AARP endorses the AARP Dental Insurance Plan, administered by Delta Dental Insur
 </script>
 <script
   type="text/javascript"
-  src="https://santoshkumbar-agentforce-dev-ed.develop.my.site.com/ESW_Flossie_Web_17881643490431/assets/js/bootstrap.min.js"
+  src="https://santoshkumbar-agentforce-dev-ed.develop.my.site.com/ESWFlossieWeb1788164349043/assets/js/bootstrap.min.js"
   onload="initEmbeddedMessaging()"
 ></script>
