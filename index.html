@@ -2360,9 +2360,52 @@ AARP endorses the AARP Dental Insurance Plan, administered by Delta Dental Insur
       console.error("Error loading Embedded Messaging: ", err);
     }
   }
+
+  /*
+   * Hold the widget back until the visitor shows intent: half the page
+   * scrolled, or five seconds on the page. Whichever comes first wins, and it
+   * only ever fires once.
+   *
+   * Done client-side rather than with the platform's proactive invitation
+   * because the invitation conditionType enum has no scroll-depth option -
+   * only SecondsOnPage, SecondsOnSite, NumberOfPageViews, UrlMatch and
+   * CustomVariable. Half-page scroll would have to be pushed in as a
+   * CustomVariable from this page anyway, so the trigger lives here entirely
+   * and isInvitationEnabled stays false. One mechanism, not two.
+   */
+  function armFlossie() {
+    var fired = false;
+    var timer = null;
+
+    function fire() {
+      if (fired) return;
+      fired = true;
+      window.removeEventListener("scroll", onScroll);
+      if (timer) clearTimeout(timer);
+      initEmbeddedMessaging();
+    }
+
+    function scrolledFraction() {
+      var doc = document.documentElement;
+      var scrollable = doc.scrollHeight - window.innerHeight;
+      // A page shorter than the viewport can never reach 50%; the timer is the
+      // only path in that case, so report 0 rather than dividing by zero.
+      if (scrollable <= 0) return 0;
+      return (window.scrollY || doc.scrollTop || 0) / scrollable;
+    }
+
+    function onScroll() {
+      if (scrolledFraction() >= 0.5) fire();
+    }
+
+    timer = setTimeout(fire, 5000);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    // A restored scroll position emits no scroll event, so check once now.
+    onScroll();
+  }
 </script>
 <script
   type="text/javascript"
   src="https://santoshkumbar-agentforce-dev-ed.develop.my.site.com/ESWFlossieWeb1788164349043/assets/js/bootstrap.min.js"
-  onload="initEmbeddedMessaging()"
+  onload="armFlossie()"
 ></script>
